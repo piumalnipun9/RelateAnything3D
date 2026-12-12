@@ -4,7 +4,7 @@
 The frame is gravity-aligned (z up) with the floor at z = 0; distances are in metres. The values depend only on
 the two objects, not on the camera, so every frame of a pair gets the same. At training time the points are the
 3RScan instance meshes (prepare_3rscan.py points.npz); at run time they are whatever 3D map the caller keeps
-(a tracker's voxel cells, or depth back-projected by ra3d.infer.ObjectPoints).
+(a tracker's voxel cells, or depth back-projected by ra3d.infer.RelateAnything3D).
 
   0  gap           subject bottom (5th-percentile z) - object top (95th)    ~0: resting on it
   1  dbase         subject bottom - object bottom

@@ -126,13 +126,14 @@ class RelateAnything3D:
 
     # ---------------------------------------------------------------------------------------------------- frame
     @torch.no_grad()
-    def frame(self, rgb: np.ndarray, masks, ids, depth: np.ndarray | None = None, K: np.ndarray | None = None,
+    def frame(self, rgb: np.ndarray | None, masks, ids, depth: np.ndarray | None = None, K: np.ndarray | None = None,
               c2w: np.ndarray | None = None, points: dict | None = None, fmap: torch.Tensor | None = None) -> dict:
-        """Score the object pairs of one frame. rgb: H x W x 3 uint8 RGB; masks: [N, H, W] bool; ids: [N] ints;
+        """Score the object pairs of one frame. rgb: H x W x 3 uint8 RGB (may be None with fmap); masks: [N, H, W]
+        bool; ids: [N] ints;
         depth (metres) + K + c2w: object points and structure regions; points: {id: world points} from your own
         3D map instead; fmap: a precomputed DINOv3 map. Returns this frame's {"sub", "obj", "scores", "ids"}."""
-        H, W = rgb.shape[:2]
         masks = [np.asarray(m, bool) for m in masks]
+        H, W = rgb.shape[:2] if rgb is not None else masks[0].shape if masks else depth.shape
         ids = [int(i) for i in ids]
         reg_ids, reg_masks = list(ids), list(masks)
         self.last_regions = {}                       # this frame's structure masks (full resolution), for display
@@ -191,16 +192,21 @@ class RelateAnything3D:
                 self.points.add(i, p[d <= np.percentile(d, 95) + 0.05])
 
     # ---------------------------------------------------------------------------------------------------- graph
-    def pooled(self) -> dict:
+    def pooled(self, resolve=None) -> dict:
+        """{(s, o): {relation: score}} over every frame so far. resolve: id -> current id (a tracker's merges)."""
         r = self.records
         if not r["sub"]:
             return {}
-        return pooled(np.concatenate(r["sub"]), np.concatenate(r["obj"]), np.concatenate(r["scores"]), self.vocab)
+        sub, obj = np.concatenate(r["sub"]), np.concatenate(r["obj"])
+        if resolve is not None:
+            fix = np.vectorize(lambda i: i if structure_name(int(i)) else resolve(int(i)), otypes=[np.int64])
+            sub, obj = fix(sub), fix(obj)
+        return pooled(sub, obj, np.concatenate(r["scores"]), self.vocab)
 
-    def graph(self, thresholds: dict | None = None, structure_subjects: bool = False) -> set:
+    def graph(self, thresholds: dict | None = None, structure_subjects: bool = False, resolve=None) -> set:
         """{(subject id, relation, object id)} over every frame so far (relations: on, in, near, mounted_on).
-        Floor / ceiling / wall are objects of relations only, unless structure_subjects."""
-        e = edges(self.pooled(), thresholds or self.thresholds)
+        Floor / ceiling / wall are objects of relations only, unless structure_subjects. resolve: as pooled()."""
+        e = edges(self.pooled(resolve), thresholds or self.thresholds)
         return e if structure_subjects else {x for x in e if structure_name(x[0]) is None}
 
     @staticmethod

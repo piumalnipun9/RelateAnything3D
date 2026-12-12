@@ -50,7 +50,10 @@ rel.frame(rgb, masks, track_ids, depth=depth, K=K, c2w=c2w,
           points={tid: obj.points() for tid, obj in tracker.objects.items()}, fmap=fmap)
 ```
 
-Depth and pose are still needed for the floor / wall regions. Pass `structure=False` to skip them.
+With `fmap=` the RGB image can be `None`. Depth and pose are still needed for the floor / wall regions; pass
+`structure=False` to skip them. When the tracker later merges two tracks, pass its id resolution to
+`rel.graph(resolve=tracker.resolve)` (and `rel.pooled(resolve=...)`). The scores of both ids then pool into one
+object.
 
 ## Speed
 
