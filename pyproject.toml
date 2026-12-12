@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "relate-anything-3d"
+version = "0.1.0"
+description = "RelateAnything3D: 3D-aware object relations (on, near, mounted on, ...) for scene graphs, on a frozen DINOv3"
+readme = "README.md"
+license = { file = "LICENSE" }
+authors = [{ name = "Piumal Nipun" }]
+requires-python = ">=3.12"
+dependencies = [
+    # RelateAnything (AGPL-3.0): the relation head this project fine-tunes and extends with 3D cues
+    "relsgg @ git+https://github.com/Maelic/RelateAnything@e4f65cc5d1085f731f3ffcde40fe7c2cccb298c4",
+    "torch>=2.6",
+    "transformers>=4.56",       # DINOv3 support
+    "huggingface_hub>=0.30",
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "opencv-python-headless>=4.9",
+    "Pillow>=10",
+    "PyYAML>=6",
+]
+
+[project.optional-dependencies]
+data = ["open3d>=0.18", "plyfile>=1.0"]       # 3RScan preparation (ray-casting the instance meshes)
+dev = ["pytest>=8"]
+
+[project.urls]
+Repository = "https://github.com/piumalnipun9/RelateAnything3D"
+
+[tool.setuptools.packages.find]
+include = ["ra3d*"]
+
+[tool.setuptools.package-data]
+"ra3d.data" = ["splits/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

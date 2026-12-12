@@ -1,0 +1,25 @@
+RelateAnything3D
+Copyright (C) 2026 Piumal Nipun
+
+This program is free software: you can redistribute it and/or modify it under the terms of the
+GNU Affero General Public License as published by the Free Software Foundation, version 3 (see LICENSE).
+
+Built on
+--------
+RelateAnything (relsgg), https://github.com/Maelic/RelateAnything, AGPL-3.0.
+  RelateAnything3D does not copy its code: it installs it as a dependency, loads its released
+  checkpoint (maelic/relsgg-vits16plus on the Hugging Face Hub), fine-tunes its relation head and adds
+  a 3D-cue branch to it through forward hooks. Heads trained with this code are derived from those
+  weights and are distributed under the same licence.
+
+DINOv3 (facebook/dinov3-vits16plus-pretrain-lvd1689m), Meta. Used frozen as the image backbone; its
+  weights are under Meta's DINOv3 License and are downloaded from the Hugging Face Hub, not shipped here.
+
+Data
+----
+3RScan and 3DSSG (Wald et al., TUM) are used for training and evaluation. They are not included;
+downloading them means accepting the 3RScan Terms of Use
+(https://campar.in.tum.de/public_datasets/3RScan/3RScanTOU.pdf). ra3d/data/splits/3rscan.json lists
+scan identifiers only.
+
+assets/demo.mp4 shows a procedurally generated Infinigen scene (https://infinigen.org, BSD-3-Clause).

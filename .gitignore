@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.venv/
+# data, caches and training outputs stay outside the repository
+runs/
+data/
+*.pt
+*.pth
+*.npz
+*.npy
+!tests/fixtures/*.npz
